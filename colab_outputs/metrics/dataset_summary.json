@@ -1,0 +1,48 @@
+{
+  "hf_dataset_id": "bstee615/bigvul",
+  "upstream_columns": [
+    "CVE ID",
+    "CVE Page",
+    "CWE ID",
+    "codeLink",
+    "commit_id",
+    "commit_message",
+    "func_after",
+    "func_before",
+    "lang",
+    "project",
+    "vul"
+  ],
+  "detected_columns": {
+    "code": "func_before",
+    "label": "vul",
+    "project": "project",
+    "cwe": "CWE ID",
+    "lang": "lang"
+  },
+  "total_unique_pool": 160437,
+  "pool_vulnerable": 8278,
+  "pool_safe": 152159,
+  "conflicting_hashes_dropped": 870,
+  "subset_total": 12000,
+  "splits": {
+    "train": {
+      "total": 9000,
+      "vul": 4500,
+      "safe": 4500
+    },
+    "val": {
+      "total": 1500,
+      "vul": 750,
+      "safe": 750
+    },
+    "test": {
+      "total": 1500,
+      "vul": 750,
+      "safe": 750
+    }
+  },
+  "cross_split_hash_overlap": 0,
+  "cross_split_id_overlap": 0,
+  "oversize_gt_20kb_count": 100
+}

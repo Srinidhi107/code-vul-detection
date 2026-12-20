@@ -1,0 +1,11 @@
+{
+  "vocab_size": 30000,
+  "max_seq_len": 512,
+  "node_feat_dim": 33,
+  "num_node_types": 17,
+  "node_tok_len": 10,
+  "num_security_flags": 6,
+  "num_edge_types": 10,
+  "graph_vec_dim": 32,
+  "code_vec_dim": 32
+}

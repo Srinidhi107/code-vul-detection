@@ -1,0 +1,28 @@
+{
+  "model_names": [
+    "GraphTransformer",
+    "UniXcoder",
+    "ML_LogReg",
+    "ML_HistGB"
+  ],
+  "stacking_weights": {
+    "GraphTransformer": 0.08336624095332928,
+    "UniXcoder": 0.8423031693642433,
+    "ML_LogReg": 0.43059950863283675,
+    "ML_HistGB": -0.1370925704162591
+  },
+  "intercept": 0.4059981546020488,
+  "optimal_threshold": 0.4449999999999998,
+  "val_count": 1500,
+  "test_count": 1500,
+  "test_metrics_final_ensemble": {
+    "accuracy": 0.924,
+    "precision": 0.9087403598971723,
+    "recall": 0.9426666666666667,
+    "f1": 0.925392670157068,
+    "roc_auc": 0.968296888888889,
+    "pr_auc": 0.9528867420192415,
+    "brier": 0.057418243511425354,
+    "threshold": 0.4449999999999998
+  }
+}

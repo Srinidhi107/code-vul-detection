@@ -1,0 +1,119 @@
+# ==============================================================================
+# C/C++ Vulnerability Detection — Unified Pipeline Configuration
+# Graph Transformer + Pretrained Code Transformer Ensemble (Big-Vul 12k)
+# ==============================================================================
+
+seed: 42
+
+dataset:
+  # Primary HF ID + ordered fallbacks checked automatically on Colab
+  hf_dataset_candidates:
+    - "bstee615/bigvul"
+    - "benediktstroebl/bigvul"
+    - "dywu/bigvul"
+    - "Zeng/BigVul"
+    - "mahdin70/bigvul"
+  total_samples: 12000
+  num_vulnerable: 6000
+  num_safe: 6000
+  # Clean stratified split counts (sum = 12,000)
+  train_size: 9000
+  val_size: 1500
+  test_size: 1500
+  min_code_chars: 20
+  min_code_lines: 2
+  max_code_bytes: 100000   # skip absurd multi-MB corrupted dumps
+  data_dir: "work/data"
+
+joern:
+  # Batched CPG generation on Colab (500/batch minimizes slow JVM/Scala startup overhead)
+  batch_size: 500
+  oversize_skip_dataflow_bytes: 20480   # >20 KB skips ossdataflow automatically
+  c2cpg_timeout_sec: 240
+  joern_script_timeout_sec: 300
+  no_dataflow_timeout_sec: 180
+  max_nodes_per_graph: 1500             # guard against extreme AST blowups
+  work_dir: "work/joern_tmp"
+  dot_dir: "work/dots"
+  graph_dir: "work/graphs_pt"
+  drive_cache_dir: "/content/drive/MyDrive/code_vul_project/cache"
+  export_script: "joern/export_cpg.sc"
+
+features:
+  # Exact node feature tensor: [N, 33]
+  num_node_types: 17
+  node_code_tokens: 10
+  num_security_flags: 6
+  node_feat_dim: 33
+  # Edge types: 5 forward (AST, CFG, CDG, DDG, CALL) + 5 reverse = 10
+  num_forward_edge_types: 5
+  num_edge_types: 10
+  # Structured graph & code vectors
+  graph_vec_dim: 32
+  code_vec_dim: 32
+  # Tokenizer / sequence encoder (strictly fit on train only)
+  max_vocab_size: 30000
+  min_token_freq: 2
+  max_seq_len: 512                      # Head 256 + Tail 256 tokens
+
+code_transformer:
+  model_name: "microsoft/unixcoder-base"
+  optional_second_model: "microsoft/graphcodebert-base"
+  run_optional_second_model: false
+  max_length: 512                       # [CLS] + head(255) + tail(255) + [SEP]
+  head_tokens: 255
+  tail_tokens: 255
+  batch_size: 16
+  eval_batch_size: 32
+  grad_accum_steps: 2
+  epochs: 5
+  learning_rate: 2.0e-5
+  weight_decay: 0.01
+  warmup_ratio: 0.1
+  max_grad_norm: 1.0
+  label_smoothing: 0.05
+  fp16: true
+  patience: 2
+  output_dir: "outputs/unixcoder"
+
+graph_transformer:
+  hidden_dim: 256
+  num_layers: 4
+  num_heads: 4
+  edge_emb_dim: 64
+  token_emb_dim: 128
+  seq_hidden_dim: 256
+  struct_hidden_dim: 128
+  dropout: 0.25
+  batch_size: 64
+  epochs: 40
+  patience: 10
+  learning_rate: 3.0e-4
+  weight_decay: 1.0e-2
+  max_grad_norm: 1.0
+  label_smoothing: 0.05
+  fp16: true
+  output_dir: "outputs/graph_transformer"
+
+ml_baseline:
+  tfidf_max_features: 20000
+  tfidf_ngram_min: 1
+  tfidf_ngram_max: 2
+  svd_components: 128
+  lr_c: 1.0
+  lr_max_iter: 2000
+  hgb_max_iter: 300
+  hgb_learning_rate: 0.05
+  hgb_max_depth: 6
+  output_dir: "outputs/ml_baseline"
+
+ensemble:
+  calibration_c: 1.0
+  threshold_min: 0.05
+  threshold_max: 0.95
+  threshold_step: 0.005
+  output_dir: "outputs"
+  bundle_zip_name: "colab_outputs.zip"
+
+drive:
+  root_dir: "/content/drive/MyDrive/code_vul_project"

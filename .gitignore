@@ -1,0 +1,39 @@
+# Python cache & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+
+# OS / IDE clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Secrets & env
+.env
+*.pem
+*.key
+
+# Large model weights & checkpoints (exceeds GitHub 100 MB limit; keep in Google Drive / HF Hub)
+*.safetensors
+*.pt
+*.pth
+*.joblib
+*.bin
+*.dot
+*.tar.gz
+*.zip
+colab_outputs/models/unixcoder_best/
+
+# Raw dataset splits & temp work dirs (download via Colab pipeline)
+train.csv
+val.csv
+test.csv
+all_12k.csv
+work/
+downloaded_outputs/
